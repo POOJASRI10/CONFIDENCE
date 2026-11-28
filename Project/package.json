@@ -1,0 +1,8 @@
+{
+  "name": "sentinel-bank-security-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time synthetic banking-login security and human-review demo",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

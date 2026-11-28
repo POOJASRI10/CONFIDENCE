@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistency Agent</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16181d; --muted:#5d6472; --line:#e3e6eb; --soft:#f0f2f5;
+  --accent:#3a5bd9; --ok:#1f8a4c; --okbg:#e6f4ec; --warn:#a86400; --warnbg:#fdf1de;
+  --bad:#c0362c; --badbg:#fbe7e5; --rev:#7a3fc0; --revbg:#f1e9fb;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#111317; --panel:#1a1d23; --ink:#e8eaee; --muted:#9aa1ad; --line:#2b2f37; --soft:#22262d;
+    --accent:#7d97ff; --ok:#5fcf8e; --okbg:#173325; --warn:#f0b35a; --warnbg:#3a2b14;
+    --bad:#ff7b70; --badbg:#3d1c1a; --rev:#bf9bff; --revbg:#2c2140; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:17px;margin:0;font-weight:650}
+header .sub{color:var(--muted);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;background:var(--soft);color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+main>*,.grid2>*{min-width:0}
+.tw{overflow-x:auto}
+main{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto}
+@media (max-width:980px){main{grid-template-columns:1fr;padding:16px}header{padding:12px 16px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 12px;font-weight:600}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+textarea{font-family:var(--mono);font-size:12px;min-height:170px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{appearance:none;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;width:100%;margin-top:14px}
+button.ghost{background:var(--soft);color:var(--ink);width:auto;margin:0;padding:6px 10px;font-weight:500}
+button:disabled{opacity:.6;cursor:wait}
+.personas{display:grid;gap:6px}
+.persona{display:block;text-align:left;width:100%;margin:0;background:var(--soft);color:var(--ink);font-weight:500;padding:8px 10px;border:1px solid transparent}
+.persona small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.persona.active{border-color:var(--accent)}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:10px}
+.tel{font-size:11.5px;color:var(--muted);margin-top:6px;font-family:var(--mono)}
+.empty{color:var(--muted);text-align:center;padding:60px 20px}
+.decision{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.badge{font-size:22px;font-weight:750;padding:10px 18px;border-radius:10px;letter-spacing:.02em}
+.APPROVE{background:var(--okbg);color:var(--ok)} .REVERIFY{background:var(--warnbg);color:var(--warn)}
+.REVIEW{background:var(--revbg);color:var(--rev)} .REJECT{background:var(--badbg);color:var(--bad)}
+.metric{min-width:120px} .metric .v{font-size:22px;font-weight:700} .metric .k{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:6px;width:160px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad))}
+.briefing{margin-top:14px;padding:12px 14px;background:var(--soft);border-radius:8px}
+.rules{font-size:12.5px;color:var(--muted);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1250px){.grid2{grid-template-columns:1fr}}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 14px 26px;border-left:2px solid var(--line);margin-left:8px}
+.tl li:last-child{border-left-color:transparent}
+.tl li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.tl li.risk::before{border-color:var(--bad);background:var(--badbg)}
+.tl li.skip::before{border-style:dashed;border-color:var(--muted)}
+.tl .name{font-weight:600;font-family:var(--mono);font-size:12.5px}
+.tl .why{color:var(--muted);font-size:12.5px;font-style:italic}
+.tl .sum{font-size:13px;margin-top:2px}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--soft);color:var(--muted);margin-left:6px;font-family:system-ui;font-style:normal;font-weight:500}
+.tag.pts{background:var(--badbg);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.mono{font-family:var(--mono);font-size:12px}
+.v-match{color:var(--ok);font-weight:600} .v-minor,.v-partial{color:var(--warn);font-weight:600}
+.v-mismatch{color:var(--bad);font-weight:600} .v-unreadable{color:var(--muted);font-weight:600}
+.expl{color:var(--muted);font-size:12px}
+.conf{font-size:11px;color:var(--muted)}
+.driver{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.driver:last-child{border:0}
+.driver .p{min-width:42px;text-align:right;font-weight:700;color:var(--bad)}
+.cf{padding:10px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;margin-bottom:8px;font-size:13px}
+.audit{font-family:var(--mono);font-size:11.5px;max-height:220px;overflow:auto}
+.audit div{padding:3px 0;border-bottom:1px dashed var(--line);white-space:nowrap}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.note{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px}
+.cardimg{width:100%;border-radius:8px;border:1px solid var(--line);display:block;background:var(--soft);min-height:40px}
+.imgbtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.imgbtns label{margin:0;display:inline-flex;align-items:center;padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer;font-size:13px}
+.imgbtns a{padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--ink);text-decoration:none;font-size:13px}
+.forgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:1100px){.forgrid{grid-template-columns:1fr}}
+.kv{font-size:12.5px;color:var(--muted);margin:2px 0}.kv b{color:var(--ink);font-weight:600}
+.v-edited{color:var(--bad);font-weight:600} .v-clean{color:var(--ok);font-weight:600}
+@media print{header,aside,.noprint{display:none!important} main{display:block} .card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Data-Consistency Investigation Agent</h1>
+    <div class="sub">Form ↔ document ↔ machine-readable sources ↔ behaviour ↔ context ↔ history</div>
+  </div>
+  <span class="pill" id="status"><span class="dot"></span>connecting…</span>
+</header>
+<main>
+<aside>
+  <div class="card">
+    <h2>Demo personas</h2>
+    <div class="personas" id="personas"></div>
+  </div>
+  <div class="card">
+    <h2>Applicant-entered details</h2>
+    <div class="sub" style="font-size:12px;color:var(--muted)">Edit any field: typing time, pastes and corrections are captured live.</div>
+    <label>Full name</label><input id="full_name" data-tel>
+    <div class="row2">
+      <div><label>Date of birth</label><input id="dob" data-tel placeholder="DD-MM-YYYY"></div>
+      <div><label>Gender</label><input id="gender"></div>
+    </div>
+    <label>ID number</label><input id="id_number" data-tel>
+    <label>Address</label><input id="address" data-tel>
+    <div class="row2">
+      <div><label>PIN code</label><input id="pin_code"></div>
+      <div><label>Phone</label><input id="phone"></div>
+    </div>
+    <label>Email</label><input id="email">
+    <div class="tel" id="telview"></div>
+    <label>Document image</label>
+    <img id="cardimg" class="cardimg" alt="ID card image">
+    <div class="imgbtns">
+      <a id="carddl" download="card.jpg">Download card</a>
+      <label>Upload edited card<input type="file" id="cardup" accept="image/jpeg,image/png" hidden></label>
+      <span class="tel" id="cardsrc"></span>
+    </div>
+    <details>
+      <summary>Document payload (OCR fields, MRZ, QR) and context</summary>
+      <label>Document (from OCR / MRZ / QR reader)</label>
+      <textarea id="docjson"></textarea>
+      <label>Context (selfie age model, IP, phone circle)</label>
+      <textarea id="ctxjson" style="min-height:90px"></textarea>
+    </details>
+    <label>Orchestrator</label>
+    <select id="mode">
+      <option value="auto">Auto (Claude if API key set, else rules)</option>
+      <option value="claude">Claude agent</option>
+      <option value="rules">Rule-based adaptive agent</option>
+    </select>
+    <button id="run">Run investigation</button>
+  </div>
+</aside>
+<section id="out"><div class="card empty">Pick a persona on the left, then run the investigation.</div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let current = null, sampleBehavior = {}, live = {}, focusAt = {}, img = {};
+const IMG_KEYS = ["image_b64","field_boxes","box_space","capture_source"];
+
+// ---- live typing telemetry
+document.querySelectorAll("[data-tel]").forEach(el => {
+  const f = el.id;
+  el.addEventListener("focus", () => focusAt[f] = performance.now());
+  el.addEventListener("blur", () => { if (focusAt[f] && live[f]) live[f].time_ms += Math.round(performance.now() - focusAt[f]); focusAt[f] = null; showTel(); });
+  el.addEventListener("paste", () => { touch(f).pastes++; showTel(); });
+  el.addEventListener("input", e => { const t = touch(f); if ((e.inputType||"").startsWith("delete")) t.corrections++; });
+});
+function touch(f){ return live[f] ??= {time_ms:0, pastes:0, corrections:0}; }
+function showTel(){
+  const parts = Object.entries(live).map(([f,t]) => `${f}: ${(t.time_ms/1000).toFixed(1)}s, ${t.pastes} paste, ${t.corrections} corr`);
+  $("#telview").textContent = parts.length ? "Live telemetry → " + parts.join(" · ") : "";
+}
+
+async function init(){
+  const st = await (await fetch("/api/status")).json();
+  $("#status").innerHTML = `<span class="dot" style="background:${st.claude_available ? "var(--ok)" : "var(--warn)"}"></span>` +
+    (st.claude_available ? `Claude agent: ${esc(st.model)}` : "No API key: rule-based agent") + ` · ${st.history_size} past applications`;
+  const ps = await (await fetch("/api/personas")).json();
+  $("#personas").innerHTML = ps.map(p => `<button class="persona" data-k="${esc(p.key)}">${esc(p.title)}<small>${esc(p.expect)}</small></button>`).join("");
+  document.querySelectorAll(".persona").forEach(b => b.onclick = () => load(b.dataset.k));
+  load(ps[0].key);
+}
+async function load(key){
+  document.querySelectorAll(".persona").forEach(b => b.classList.toggle("active", b.dataset.k === key));
+  current = await (await fetch("/api/personas/" + key)).json();
+  ["full_name","dob","gender","id_number","address","pin_code","email","phone"].forEach(k => $("#"+k).value = current.applicant[k] ?? "");
+  img = {}; const shown = {};
+  for (const [k,v] of Object.entries(current.document)) (IMG_KEYS.includes(k) ? img : shown)[k] = v;
+  $("#docjson").value = JSON.stringify(shown, null, 2);
+  showCard();
+  $("#ctxjson").value = JSON.stringify(current.context, null, 2);
+  sampleBehavior = current.behavior || {}; live = {}; showTel();
+}
+function showCard(){
+  const has = !!img.image_b64;
+  const mime = has && img.image_b64.startsWith("iVBOR") ? "image/png" : "image/jpeg";
+  $("#cardimg").src = has ? `data:${mime};base64,${img.image_b64}` : "";
+  $("#cardimg").style.display = has ? "block" : "none";
+  $("#carddl").href = $("#cardimg").src; $("#carddl").style.display = has ? "" : "none";
+  $("#cardsrc").textContent = has ? `capture: ${img.capture_source || "unknown"}` : "No image (forensics unavailable)";
+}
+$("#cardup").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { img.image_b64 = String(rd.result).split(",")[1]; img.capture_source = "upload"; showCard();
+    $("#cardsrc").textContent = "uploaded · demo keeps the OCR fields above; it does not re-read text from the image"; };
+  rd.readAsDataURL(f);
+};
+$("#run").onclick = async () => {
+  const btn = $("#run"); btn.disabled = true; btn.textContent = "Investigating…";
+  try {
+    const applicant = {};
+    ["full_name","dob","gender","id_number","address","pin_code","email","phone"].forEach(k => applicant[k] = $("#"+k).value);
+    const body = { application_id: current?.application_id || ("APP-" + Date.now()), applicant,
+      document: {...JSON.parse($("#docjson").value), ...img}, context: JSON.parse($("#ctxjson").value),
+      behavior: {...sampleBehavior, ...live} };
+    const r = await fetch("/api/verify?mode=" + $("#mode").value, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+    if (!r.ok) throw new Error(await r.text());
+    render(await r.json());
+  } catch (e) { $("#out").innerHTML = `<div class="card note">Error: ${esc(e.message)}</div>`; }
+  finally { btn.disabled = false; btn.textContent = "Run investigation"; }
+};
+
+function render(R){
+  const label = {APPROVE:"Approve", REVERIFY:"Re-verify", REVIEW:"Human review", REJECT:"Reject"}[R.decision];
+  const acts = [...(R.actions.recapture||[]).map(f=>`re-capture <b>${esc(f)}</b>`), ...(R.actions.confirm||[]).map(f=>`confirm <b>${esc(f)}</b>`)];
+  const tl = R.timeline.map(t => `<li class="${t.risk_points>0?"risk":""}">
+      <div class="name">${t.step}. ${esc(t.check)}<span class="tag">${esc(t.actor)}</span>${t.mandatory?'<span class="tag">mandatory</span>':'<span class="tag">adaptive</span>'}${t.risk_points>0?`<span class="tag pts">+${t.risk_points}</span>`:""}</div>
+      <div class="why">“${esc(t.reason)}”</div><div class="sum">${esc(t.summary)}</div></li>`).join("") +
+    R.skipped.map(s => `<li class="skip"><div class="name">${esc(s.check)}<span class="tag">skipped</span></div><div class="why">“${esc(s.reason)}”</div></li>`).join("");
+  const fields = R.fields.map(f => `<tr><td><b>${esc(f.field)}</b></td><td class="mono">${esc(f.entered)}</td>
+      <td class="mono">${esc(f.document)}<div class="conf">OCR ${Math.round(f.ocr_confidence*100)}%</div></td>
+      <td class="v-${esc(f.verdict)}">${esc(f.verdict)}<div class="conf">${Math.round(f.match_score*100)}% · ${esc(f.classification)}</div></td>
+      <td class="expl">${esc(f.explanation)}</td></tr>`).join("");
+  const srcs = R.document_sources.map(s => `<tr><td><b>${esc(s.field)}</b></td><td class="mono">${Object.entries(s.sources).map(([k,v])=>`${esc(k)}: ${esc(v)}`).join("<br>")}</td>
+      <td class="${s.agree?"v-match":"v-mismatch"}">${s.agree?"agree":"DISAGREE"}</td><td class="expl">${esc(s.note)}</td></tr>`).join("");
+  const drivers = R.top_drivers.map(d => `<div class="driver"><div class="p">+${d.points}</div><div>${esc(d.description)}<div class="conf">${esc(d.check)} · ${esc(d.strength)}</div></div></div>`).join("") || '<div class="expl">No risk signals.</div>';
+  const cfs = R.counterfactuals.map(c => `<div class="cf">Without <b>${esc(c.remove)}</b> → decision would be <b>${esc(c.new_decision)}</b> (score ${c.new_score})</div>`).join("") || '<div class="expl">No single piece of evidence would change this decision.</div>';
+  const linked = R.linked_applications.map(l => `<tr><td class="mono">${esc(l.application_id)}</td><td>${esc(l.via)}</td><td>${esc(l.name)}</td><td class="mono">${esc(l.dob)}</td><td>${esc(l.decision)}</td></tr>`).join("");
+  const audit = R.audit.entries.map(e => `<div>#${e.seq} ${esc(e.actor)} · ${esc(e.action)} · ${esc(e.hash.slice(0,16))}… ← ${esc(e.prev_hash.slice(0,10))}…</div>`).join("");
+  $("#out").innerHTML = `
+  ${R.notes.map(n=>`<div class="note">${esc(n)}</div>`).join("")}
+  <div class="card">
+    <div class="decision" style="row-gap:12px">
+      <div class="badge ${esc(R.decision)}">${label}</div>
+      <div class="metric"><div class="v">${R.score}</div><div class="k">identity-risk score</div><div class="bar"><i style="width:${Math.min(100,R.score)}%"></i></div></div>
+      <div class="metric"><div class="v">${Math.round(R.confidence*100)}%</div><div class="k">confidence</div></div>
+      <div class="metric"><div class="v">${R.timeline.length}<span style="font-size:14px;color:var(--muted)"> / ${R.timeline.length+R.skipped.length}</span></div><div class="k">checks run</div></div>
+      <div style="margin-left:auto" class="noprint"><button class="ghost" onclick="window.print()">Print report</button> <button class="ghost" id="dl">Download JSON</button></div>
+    </div>
+    ${acts.length?`<div class="rules" style="color:var(--warn)">Next step for applicant: ${acts.join(", ")}</div>`:""}
+    <div class="briefing">${esc(R.briefing)}</div>
+    <div class="rules">Policy: ${R.policy_rules.map(esc).join(" · ")} · Orchestrator: ${esc(R.orchestrator)}${R.model?" ("+esc(R.model)+")":""}</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Investigation timeline</h2><ul class="tl">${tl}</ul></div>
+    <div>
+      <div class="card"><h2>What drove the score</h2>${drivers}</div>
+      <div class="card"><h2>What would change the decision</h2>${cfs}</div>
+    </div>
+  </div>
+  ${forensics(R)}
+  <div class="card"><h2>Entered vs document</h2><div class="tw"><table><tr><th>Field</th><th>Entered</th><th>Document</th><th>Verdict</th><th>Why</th></tr>${fields}</table></div></div>
+  ${srcs?`<div class="card"><h2>Does the document agree with itself?</h2><div class="tw"><table><tr><th>Field</th><th>Sources</th><th></th><th>Note</th></tr>${srcs}</table></div></div>`:""}
+  ${linked?`<div class="card"><h2>Linked past applications</h2><div class="tw"><table><tr><th>Application</th><th>Linked via</th><th>Name</th><th>DOB</th><th>Decision</th></tr>${linked}</table></div></div>`:""}
+  <div class="card"><h2>Audit trail <span class="${R.audit.verified?"ok":"bad"}" style="text-transform:none">${R.audit.verified?"✓ hash chain verified":"✗ chain broken"}</span></h2>
+    <div class="expl" style="margin-bottom:6px">Head: <span class="mono" style="word-break:break-all">${esc(R.audit.head)}</span></div><div class="audit">${audit}</div></div>`;
+  $("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(R,null,2)],{type:"application/json"})); a.download = `verification-${R.application_id}.json`; a.click(); };
+}
+function forensics(R){
+  const F = R.forensics;
+  if (!F) return "";
+  if (!F.heatmap_jpeg_b64) return `<div class="card"><h2>Document forensics</h2><div class="expl">${esc(F.summary)}</div></div>`;
+  const rows = (F.fields||[]).map(f => `<tr><td><b>${esc(f.field)}</b></td><td class="v-${esc((f.verdict||"").split(" ")[0])}">${esc(f.verdict)}</td>
+     <td class="mono">${esc(f.where||"")}</td><td class="expl">${(f.indicators||[]).map(esc).join("<br>")}</td></tr>`).join("");
+  const m = F.metadata||{}, g = F.generation||{};
+  const V = R.vision_review;
+  return `<div class="card"><h2>Document forensics: has the card been altered or fabricated?</h2>
+    <div class="forgrid">
+      <div><img class="cardimg" src="data:image/jpeg;base64,${F.heatmap_jpeg_b64}" alt="forensic heatmap">
+        <div class="expl" style="margin-top:6px">Green = clean field · red = editing traces (shaded = exact characters) · grey = no verdict (glare) · red frame = whole image suspicious</div></div>
+      <div>
+        <div class="briefing" style="margin-top:0">${esc(F.summary)}</div>
+        <div class="kv" style="margin-top:10px">Capture: <b>${esc(m.capture_source)}</b> · format <b>${esc(m.format)}</b>${m.make?` · camera <b>${esc(m.make)} ${esc(m.model||"")}</b>`:" · no camera metadata"}${m.software?` · software <b>${esc(m.software)}</b>`:""}</div>
+        <div class="kv">Sensor noise σ <b>${esc(g.card_noise)}</b> · resampling symmetry <b>${esc(g.resampling_symmetry)}</b> <span class="expl">(≈1 for real photos)</span></div>
+        ${(F.template_match||[]).length?`<div class="kv">Template DNA: <b style="color:var(--bad)">${F.template_match.map(esc).join("; ")}</b></div>`:`<div class="kv">Template DNA: <b>no match in history</b></div>`}
+        ${V?`<div class="kv">Vision review: <b>${esc(V.verdict)}</b> (${Math.round((V.confidence||0)*100)}%) ${esc(V.summary)}</div>`:""}
+      </div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table><tr><th>Field</th><th>Verdict</th><th>Where</th><th>Indicators</th></tr>${rows}</table></div>
+  </div>`;
+}
+init();
+</script>
+</body>
+</html>

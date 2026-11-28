@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env.local
+*.log
+public/mediapipe/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+data/velocity-events.json
+eng.traineddata
+Project/data/security-demo.json
