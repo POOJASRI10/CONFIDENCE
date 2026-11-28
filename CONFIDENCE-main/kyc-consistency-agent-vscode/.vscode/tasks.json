@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Setup (create .venv + install packages)",
+      "type": "shell",
+      "windows": { "command": ".\\setup.bat" },
+      "osx": { "command": "bash setup.sh" },
+      "linux": { "command": "bash setup.sh" },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Run web app",
+      "type": "shell",
+      "windows": { "command": ".\\.venv\\Scripts\\python.exe run.py" },
+      "osx": { "command": "./.venv/bin/python run.py" },
+      "linux": { "command": "./.venv/bin/python run.py" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Run tests",
+      "type": "shell",
+      "windows": { "command": ".\\.venv\\Scripts\\python.exe -m pytest -q" },
+      "osx": { "command": "./.venv/bin/python -m pytest -q" },
+      "linux": { "command": "./.venv/bin/python -m pytest -q" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

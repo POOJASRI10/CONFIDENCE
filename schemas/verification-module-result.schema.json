@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://presence.example/schemas/verification-module-result/1.0",
+  "title": "Verification module result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "moduleId", "moduleVersion", "sessionId", "applicationId", "executionStatus", "verificationStatus", "riskScore", "confidenceScore", "summary", "signals", "riskFlags", "recommendedAction", "evidenceReferences", "limitations", "errors", "metadata", "moduleSpecificData"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "moduleId": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "moduleVersion": {"type": "string", "minLength": 1},
+    "sessionId": {"type": "string", "minLength": 1},
+    "applicationId": {"type": "string", "minLength": 1},
+    "executionStatus": {"enum": ["pending", "running", "completed", "skipped", "unavailable", "error"]},
+    "verificationStatus": {"enum": ["passed", "suspicious", "failed", "inconclusive", "not_applicable", "not_evaluated"]},
+    "riskScore": {"$ref": "#/definitions/nullableScore"},
+    "confidenceScore": {"$ref": "#/definitions/nullableScore"},
+    "summary": {"type": "string", "minLength": 1},
+    "signals": {"type": "array", "items": {"$ref": "#/definitions/signal"}},
+    "riskFlags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "recommendedAction": {"enum": ["continue", "retry", "recapture", "additional_verification", "human_review"]},
+    "evidenceReferences": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["executionId", "startedAt", "completedAt", "durationMs", "modelVersion", "policyVersion"],
+      "properties": {
+        "executionId": {"type": "string", "minLength": 1},
+        "startedAt": {"type": "string", "format": "date-time"},
+        "completedAt": {"type": "string", "format": "date-time"},
+        "durationMs": {"type": "integer", "minimum": 0},
+        "modelVersion": {"type": ["string", "null"]},
+        "policyVersion": {"type": ["string", "null"]}
+      }
+    },
+    "moduleSpecificData": {"type": "object"}
+  },
+  "definitions": {
+    "nullableScore": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 100}, {"type": "null"}]},
+    "signal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["signalId", "name", "status", "riskScore", "confidenceScore", "reason", "evidence"],
+      "properties": {
+        "signalId": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "name": {"type": "string", "minLength": 1},
+        "status": {"enum": ["passed", "suspicious", "failed", "inconclusive", "not_applicable", "not_evaluated", "unavailable"]},
+        "riskScore": {"$ref": "#/definitions/nullableScore"},
+        "confidenceScore": {"$ref": "#/definitions/nullableScore"},
+        "reason": {"type": "string"},
+        "evidence": {"type": "object"}
+      }
+    }
+  }
+}
